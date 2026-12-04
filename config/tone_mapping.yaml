@@ -1,0 +1,217 @@
+# tone_mapping.yaml
+#
+# Maps emotional tone labels to detailed TTS voice parameters.
+# Canonical 9-tone enum — must match schema.json.
+#
+# Structure per tone:
+#   speech_rate         — WPM multiplier (0.5–2.0)
+#   pitch_range         — { base: semitone offset, variance: semitone spread }
+#   pause_distribution  — per-punctuation pause durations in seconds
+#   breath_control      — { frequency: sentences between breaths,
+#                           depth: shallow|normal|deep,
+#                           audible: true|false }
+#   intensity_scale     — { baseline: resting level 0-1,
+#                           peak: max level 0-1,
+#                           attack: gradual|sudden|steady }
+#   background_music    — suggested underscore description for the scene
+
+tone_map:
+  grief:
+    speech_rate: 0.80
+    pitch_range:
+      base: -2
+      variance: 1
+    pause_distribution:
+      sentence_end: 1.8
+      clause_break: 0.9
+      emphasis_before: 0.5
+      breath_after: 0.6
+    breath_control:
+      frequency: 2
+      depth: deep
+      audible: true
+    intensity_scale:
+      baseline: 0.75
+      peak: 0.95
+      attack: gradual
+    background_music: "soft cello drone, pp"
+
+  fear:
+    speech_rate: 1.10
+    pitch_range:
+      base: 1
+      variance: 3
+    pause_distribution:
+      sentence_end: 0.6
+      clause_break: 0.3
+      emphasis_before: 0.2
+      breath_after: 0.2
+    breath_control:
+      frequency: 4
+      depth: shallow
+      audible: false
+    intensity_scale:
+      baseline: 0.8
+      peak: 1.0
+      attack: sudden
+    background_music: "low dissonant strings, tremolo"
+
+  despair:
+    speech_rate: 0.75
+    pitch_range:
+      base: -3
+      variance: 1
+    pause_distribution:
+      sentence_end: 2.0
+      clause_break: 1.0
+      emphasis_before: 0.5
+      breath_after: 0.7
+    breath_control:
+      frequency: 2
+      depth: deep
+      audible: true
+    intensity_scale:
+      baseline: 0.8
+      peak: 0.95
+      attack: gradual
+    background_music: "single sustained bass note"
+
+  confusion:
+    speech_rate: 0.95
+    pitch_range:
+      base: 0
+      variance: 3
+    pause_distribution:
+      sentence_end: 1.0
+      clause_break: 0.6
+      emphasis_before: 0.4
+      breath_after: 0.3
+    breath_control:
+      frequency: 3
+      depth: normal
+      audible: false
+    intensity_scale:
+      baseline: 0.5
+      peak: 0.75
+      attack: steady
+    background_music: "atonal piano fragments"
+
+  survival:
+    speech_rate: 0.95
+    pitch_range:
+      base: 0
+      variance: 2
+    pause_distribution:
+      sentence_end: 1.1
+      clause_break: 0.5
+      emphasis_before: 0.3
+      breath_after: 0.3
+    breath_control:
+      frequency: 3
+      depth: normal
+      audible: false
+    intensity_scale:
+      baseline: 0.6
+      peak: 0.85
+      attack: steady
+    background_music: "slow rhythmic pulse, muted percussion"
+
+  resilience:
+    speech_rate: 0.95
+    pitch_range:
+      base: 0
+      variance: 2
+    pause_distribution:
+      sentence_end: 1.1
+      clause_break: 0.5
+      emphasis_before: 0.3
+      breath_after: 0.3
+    breath_control:
+      frequency: 3
+      depth: normal
+      audible: false
+    intensity_scale:
+      baseline: 0.65
+      peak: 0.9
+      attack: steady
+    background_music: "warm string chord, gradual crescendo"
+
+  reflection:
+    speech_rate: 0.90
+    pitch_range:
+      base: -1
+      variance: 1
+    pause_distribution:
+      sentence_end: 1.4
+      clause_break: 0.7
+      emphasis_before: 0.5
+      breath_after: 0.4
+    breath_control:
+      frequency: 2
+      depth: normal
+      audible: true
+    intensity_scale:
+      baseline: 0.5
+      peak: 0.75
+      attack: steady
+    background_music: "solo piano, sparse notes"
+
+  loss:
+    speech_rate: 0.85
+    pitch_range:
+      base: -2
+      variance: 1
+    pause_distribution:
+      sentence_end: 1.5
+      clause_break: 0.8
+      emphasis_before: 0.4
+      breath_after: 0.5
+    breath_control:
+      frequency: 2
+      depth: deep
+      audible: true
+    intensity_scale:
+      baseline: 0.7
+      peak: 0.90
+      attack: gradual
+    background_music: "fading reverb, empty space"
+
+  neutral:
+    speech_rate: 1.0
+    pitch_range:
+      base: 0
+      variance: 1
+    pause_distribution:
+      sentence_end: 1.2
+      clause_break: 0.5
+      emphasis_before: 0.2
+      breath_after: 0.3
+    breath_control:
+      frequency: 3
+      depth: normal
+      audible: false
+    intensity_scale:
+      baseline: 0.4
+      peak: 0.6
+      attack: steady
+    background_music: "silence or very faint room tone"
+
+fallback:
+    speech_rate: 1.0
+    pitch_range:
+      base: 0
+      variance: 1
+    pause_distribution:
+      sentence_end: 1.2
+      clause_break: 0.5
+      emphasis_before: 0.2
+      breath_after: 0.3
+    breath_control:
+      frequency: 3
+      depth: normal
+      audible: false
+    intensity_scale:
+      baseline: 0.5
+      peak: 0.7
+      attack: steady
+    background_music: "silence or very faint room tone"

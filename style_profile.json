@@ -1,0 +1,24 @@
+{
+  "profiles": [
+    {
+      "name": "charcoal_memoir",
+      "description": "A monochrome charcoal sketch style that evokes memory and introspection.",
+      "rules": [
+        "Use soft charcoal strokes and muted tones",
+        "Avoid photorealism; focus on impressionistic representation",
+        "Convey emotion through shadow and light",
+        "Keep compositions simple and focused"
+      ]
+    },
+    {
+      "name": "watercolor_memoir",
+      "description": "A soft watercolor style that uses gentle washes and subtle gradients.",
+      "rules": [
+        "Employ a limited pastel palette with flowing strokes",
+        "Backgrounds should remain loose; avoid hard edges",
+        "Characters are simplified into silhouettes",
+        "Scenes bleed into one another with soft transitions"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+openapi: 3.0.1
+info:
+  title: Testimony Film Service
+  version: 1.0.0
+  description: |
+    This API allows clients to create testimony projects, upload transcripts,
+    generate animated films, query the status of generation, retrieve final
+    films and submit human corrections.  It is designed around asynchronous
+    job processing; endpoints return immediately and clients poll for status
+    updates.
+
+paths:
+  /projects:
+    post:
+      summary: Create a new project
+      requestBody:
+        description: Initial project metadata
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectCreate'
+      responses:
+        '201':
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+  /projects/{project_id}/transcript:
+    post:
+      summary: Upload or replace the transcript for a project
+      parameters:
+        - in: path
+          name: project_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Transcript content
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+      responses:
+        '202':
+          description: Transcript accepted and planning queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobStatus'
+  /projects/{project_id}/generate:
+    post:
+      summary: Trigger generation of film assets
+      parameters:
+        - in: path
+          name: project_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '202':
+          description: Generation started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobStatus'
+  /projects/{project_id}:
+    get:
+      summary: Get project status and metadata
+      parameters:
+        - in: path
+          name: project_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDetail'
+        '404':
+          description: Project not found
+  /projects/{project_id}/film:
+    get:
+      summary: Retrieve the final film
+      parameters:
+        - in: path
+          name: project_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File location of the generated film
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  film_url:
+                    type: string
+                    description: URL to download or stream the MP4 file
+        '404':
+          description: Film not generated
+  /projects/{project_id}/corrections:
+    post:
+      summary: Submit human corrections or edits to a project
+      parameters:
+        - in: path
+          name: project_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Proposed changes to scenes, narration or prompts
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionRequest'
+      responses:
+        '202':
+          description: Corrections received and queued for revision
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobStatus'
+
+components:
+  schemas:
+    ProjectCreate:
+      type: object
+      properties:
+        archive_source:
+          type: string
+        speaker_name:
+          type: string
+        year_recorded:
+          type: integer
+          minimum: 1900
+          maximum: 2100
+        title:
+          type: string
+        style_profile_id:
+          type: string
+      required: [archive_source, speaker_name, year_recorded]
+    Project:
+      type: object
+      properties:
+        project_id:
+          type: string
+        status:
+          type: string
+          description: Current lifecycle status (see docs/lifecycle.md)
+      required: [project_id, status]
+    ProjectDetail:
+      allOf:
+        - $ref: '#/components/schemas/Project'
+        - type: object
+          properties:
+            current_version:
+              type: string
+            versions:
+              type: array
+              items:
+                type: string
+            metadata:
+              type: object
+    JobStatus:
+      type: object
+      properties:
+        job_id:
+          type: string
+        status:
+          type: string
+          description: Task state (queued, running, succeeded, failed)
+      required: [job_id, status]
+    CorrectionRequest:
+      type: object
+      properties:
+        scene_corrections:
+          type: array
+          items:
+            type: object
+            properties:
+              scene_index:
+                type: integer
+              narration:
+                type: string
+              visual_prompt:
+                type: string
+              tone:
+                type: string
+        remarks:
+          type: string
+      required: [scene_corrections]

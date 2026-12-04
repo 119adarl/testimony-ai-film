@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://testimony.dev/schemas/filmspec.schema.json",
+  "title": "FilmSpec",
+  "description": "Specification for a testimony-to-film project (Phase 1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "created_at",
+    "source_archive",
+    "speaker_name",
+    "year_recorded",
+    "language",
+    "consent",
+    "qa_status",
+    "scenes"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^v[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Human-readable title derived from the transcript (e.g. \"Eva Goldstein's Testimony\")."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "First 2-3 sentences of the transcript, max 300 chars."
+    },
+    "total_duration_seconds": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Sum of all scene durations in seconds."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "source_archive": {
+      "type": "string",
+      "minLength": 1
+    },
+    "archive_record_id": {
+      "type": ["string", "null"]
+    },
+    "speaker_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "year_recorded": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "style_profile_id": {
+      "type": ["string", "null"]
+    },
+    "prompt_hash": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex digest of (prompt + transcript + model). Enables reproducibility verification."
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rights_granted"],
+      "properties": {
+        "rights_granted": { "type": "boolean" },
+        "license": { "type": ["string", "null"] },
+        "expiry": { "type": ["string", "null"], "format": "date" },
+        "terms": { "type": ["string", "null"] }
+      }
+    },
+    "ethical_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scene_index", "flag", "severity"],
+        "properties": {
+          "scene_index": { "type": "integer", "minimum": 0 },
+          "flag": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "severity": { "type": "string", "enum": ["minor", "major", "critical"] },
+          "notes": { "type": ["string", "null"], "maxLength": 500 }
+        }
+      }
+    },
+    "qa_status": {
+      "type": "string",
+      "enum": ["draft", "under_review", "approved", "revisions_required", "rejected"]
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "id",
+          "narration",
+          "visual_prompt",
+          "tone",
+          "duration",
+          "confidence",
+          "image_uri",
+          "audio_uri"
+        ],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "id": { "type": "string", "pattern": "^scene_\\d{2}$" },
+          "narration": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "visual_prompt": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "visual_prompt_compiled": { "type": "string", "minLength": 1, "maxLength": 4000 },
+          "tone": {
+            "type": "string",
+            "enum": ["grief", "fear", "despair", "confusion", "survival", "resilience", "reflection", "loss", "neutral", "hope", "gratitude"]
+          },
+          "duration": { "type": "number", "minimum": 0.1, "maximum": 600 },
+          "start_time": { "type": "number", "minimum": 0 },
+          "end_time": { "type": "number", "minimum": 0 },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "image_uri": { "type": "string", "minLength": 1 },
+          "audio_uri": { "type": "string", "minLength": 1 },
+          "image_prompt": { "type": "string", "maxLength": 500 },
+          "pause_after_seconds": { "type": "number", "minimum": 0, "maximum": 30 },
+          "qa_status": {
+            "type": "string",
+            "enum": ["pending", "passed", "failed"]
+          },
+          "scene_type": {
+            "type": "string",
+            "enum": ["talking_head", "animated", "composite", "photo"],
+            "default": "animated"
+          },
+          "head_ratio": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "default": 0.40
+          },
+          "transition_type": {
+            "type": "string",
+            "enum": ["fade", "fadeblack", "dissolve", "cut"],
+            "default": "fade"
+          },
+          "original_footage_start_s": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "Start time in source video for this scene's original footage."
+          },
+          "original_footage_end_s": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "End time in source video for this scene's original footage."
+          },
+          "photo_frame_path": {
+            "type": ["string", "null"],
+            "description": "Path to extracted photo frame when scene_type is photo."
+          },
+          "visual_description": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Detailed visual description for the scene."
+          },
+          "scene_summary": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "dominant_tone": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "video_clip_path": {
+            "type": ["string", "null"]
+          },
+          "visual_mode": {
+            "type": "string",
+            "enum": ["illustrated", "footage", "photo", "mixed"],
+            "default": "illustrated",
+            "description": "Visual content source for this scene."
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "video_source": { "type": "string", "description": "Origin of video footage." },
+              "image_source": { "type": "string", "description": "Origin of the scene image." },
+              "audio_source": { "type": "string", "description": "Origin of the audio." },
+              "narration_source": { "type": "string", "description": "Origin of the narration text." }
+            },
+            "description": "Provenance tracking for each media component of this scene."
+          },
+          "tone_parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["speech_rate", "pitch_range", "pause_distribution", "breath_control", "intensity_scale"],
+            "properties": {
+              "speech_rate": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
+              "pitch_range": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["base", "variance"],
+                "properties": {
+                  "base": { "type": "integer", "minimum": -5, "maximum": 5 },
+                  "variance": { "type": "integer", "minimum": 0, "maximum": 5 }
+                }
+              },
+              "pause_distribution": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["sentence_end", "clause_break", "emphasis_before", "breath_after"],
+                "properties": {
+                  "sentence_end": { "type": "number", "minimum": 0.0, "maximum": 5.0 },
+                  "clause_break": { "type": "number", "minimum": 0.0, "maximum": 3.0 },
+                  "emphasis_before": { "type": "number", "minimum": 0.0, "maximum": 2.0 },
+                  "breath_after": { "type": "number", "minimum": 0.0, "maximum": 2.0 }
+                }
+              },
+              "breath_control": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["frequency", "depth", "audible"],
+                "properties": {
+                  "frequency": { "type": "integer", "minimum": 1, "maximum": 10 },
+                  "depth": { "type": "string", "enum": ["shallow", "normal", "deep"] },
+                  "audible": { "type": "boolean" }
+                }
+              },
+              "intensity_scale": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["baseline", "peak", "attack"],
+                "properties": {
+                  "baseline": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                  "peak": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                  "attack": { "type": "string", "enum": ["gradual", "sudden", "steady"] }
+                }
+              },
+              "voice": { "type": "string", "minLength": 1, "maxLength": 50 },
+              "tone": { "type": "string", "minLength": 1, "maxLength": 50 },
+              "background_music": { "type": "string", "maxLength": 200 }
+            }
+          }
+        }
+      }
+    },
+    "character_descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["silhouette", "clothing", "age", "lighting_style"],
+      "properties": {
+        "silhouette":     { "type": "string", "minLength": 1, "maxLength": 500 },
+        "clothing":       { "type": "string", "minLength": 1, "maxLength": 500 },
+        "age":            { "type": "string", "minLength": 1, "maxLength": 500 },
+        "lighting_style": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "style_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["color_palette", "lighting_model", "character_descriptor", "silhouette_rules", "symbolism_limits"],
+      "properties": {
+        "color_palette": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "lighting_model": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "character_descriptor": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "silhouette_rules": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "symbolism_limits": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "maxItems": 15
+        },
+        "era": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "season": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "regeneration_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "reason", "timestamp"],
+        "properties": {
+          "version": { "type": "string", "pattern": "^v[0-9]+$" },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "diff": { "type": ["object", "null"] }
+        }
+      }
+    },
+    "hybrid_metadata": {
+      "type": "object",
+      "description": "Metadata for hybrid film mode (animation + original footage).",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["animation_only", "hybrid", "footage_only"],
+          "description": "Overall film mode."
+        },
+        "source_video": { "type": ["string", "null"] },
+        "source_video_duration_s": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Duration of the source video in seconds."
+        },
+        "animation_scenes": { "type": "integer", "minimum": 0 },
+        "talking_head_scenes": { "type": "integer", "minimum": 0 },
+        "composite_scenes": { "type": "integer", "minimum": 0 },
+        "photo_scenes": { "type": "integer", "minimum": 0 },
+        "target_animation_ratio": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "total_duration_s": { "type": "number", "minimum": 0 },
+        "crossfade_loss_s": { "type": "number", "minimum": 0 },
+        "effective_duration_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "character_lock": { "type": "object", "description": "Locked visual descriptions for recurring entities across scenes." },
+    "style_guide": { "type": "object" },
+    "visual_consistency": { "type": "object" },
+    "visual_plan": { "type": "object" },
+    "visual_continuity": { "type": "object" },
+    "narration_scripts": { "type": "object" },
+    "duration_plan": { "type": "object" },
+    "symbolic_restraint": { "type": "object" }
+  },
+  "if": {
+    "properties": {
+      "hybrid_metadata": {
+        "properties": {
+          "mode": { "const": "hybrid" }
+        },
+        "required": ["mode"]
+      }
+    },
+    "required": ["hybrid_metadata"]
+  },
+  "then": {
+    "properties": {
+      "scenes": {
+        "items": {
+          "required": ["scene_type"]
+        }
+      }
+    }
+  }
+}

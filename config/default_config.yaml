@@ -1,0 +1,130 @@
+# Default configuration for the testimony project
+project:
+  title: "Untitled Film"
+  style: "default"
+  default_scene_duration: 5
+
+paths:
+  transcript: "inputs/transcript.txt"
+  filmspec: "filmspec.json"
+  images_dir: "inputs/images"
+  audio_dir: "inputs/audio"
+  output_dir: "outputs"
+
+style_profiles:
+  default:
+    name: "charcoal_memoir"
+    description: "A monochrome charcoal sketch style that evokes memory and introspection."
+    rules:
+      - "Use soft charcoal strokes and muted tones"
+      - "Avoid photorealism; focus on impressionistic representation"
+      - "Convey emotion through shadow and light"
+      - "Keep compositions simple and focused"
+  watercolor:
+    name: "watercolor_memoir"
+    description: "A soft watercolor style that uses gentle washes and subtle gradients."
+    rules:
+      - "Employ a limited pastel palette with flowing strokes"
+      - "Backgrounds should remain loose; avoid hard edges"
+      - "Characters are simplified into silhouettes"
+      - "Scenes bleed into one another with soft transitions"
+
+# ── LLM configuration ────────────────────────────────────────────
+llm:
+  provider: "openai"
+  model: "gpt-4o"
+  temperature: 0.7
+  max_tokens: 4096
+  timeout: 30
+  max_retries: 3
+  retry_backoff_base: 2.0
+
+# ── Rendering configuration ──────────────────────────────────────
+rendering:
+  resolution: "1080p"
+  fps: 24
+  codec: "libx264"
+  grain: 0.03
+  output_format: "auto"
+
+# ── Guard configuration ──────────────────────────────────────────
+guards:
+  arc_min_score: 0.6
+  meta_min_confidence: 0.5
+  max_scenes_per_film: 15
+  max_transcript_chars: 50000
+  max_projected_cost_usd: 5.0
+  max_projected_runtime_s: 600.0
+
+# ── Hybrid film settings ──────────────────────────────────────────
+hybrid:
+  mode: true
+  target_animation_ratio: 0.50
+  min_animation_ratio: 0.25
+  max_animation_ratio: 0.75
+  default_head_ratio: 0.40
+  photo_detection: true
+  color_grade: "testimony"
+  transition_duration_s: 1.0
+  illustration_hold_s: 2.0
+  max_consecutive_same_type: 3
+
+  profiles:
+    documentary:
+      target_animation_ratio: 0.30
+      default_head_ratio: 0.60
+    artistic:
+      target_animation_ratio: 0.70
+      default_head_ratio: 0.25
+    balanced:
+      target_animation_ratio: 0.50
+      default_head_ratio: 0.40
+
+# ── Configuration profiles ───────────────────────────────────────
+# Selected via TESTIMONY_PROFILE env var (development / production / testing)
+profiles:
+  development:
+    llm:
+      temperature: 0.9
+    rendering:
+      resolution: "720p"
+      fps: 12
+      grain: 0.0
+    guards:
+      max_projected_cost_usd: 1.0
+      max_projected_runtime_s: 120.0
+    logging:
+      level: "DEBUG"
+      verbose: true
+
+  production:
+    llm:
+      temperature: 0.4
+    rendering:
+      resolution: "1080p"
+      fps: 24
+      codec: "libx264"
+      grain: 0.03
+    guards:
+      arc_min_score: 0.7
+      meta_min_confidence: 0.6
+    logging:
+      level: "WARNING"
+      verbose: false
+
+  testing:
+    llm:
+      provider: "mock"
+      model: "mock"
+      temperature: 0.0
+    rendering:
+      resolution: "480p"
+      fps: 1
+      grain: 0.0
+    guards:
+      max_projected_cost_usd: 0.0
+      max_projected_runtime_s: 30.0
+    logging:
+      level: "DEBUG"
+      verbose: true
+    deterministic_mode: true
